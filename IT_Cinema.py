@@ -2,9 +2,9 @@
 from Cinema_System import *
 
 def main():
-    menu = "====== IT CINEMA ======\n"
-    menu += "1. ขายตั๋วภาพยนตร์\n2. จัดการข้อมูลภาพยนตร์\n3. จัดการข้อมูลสมาชิก\n4. ออกรายงาน (Reports)\n5. ออกจากโปรแกรม\n"
-    menu += ('='*23) + "\nEnter your choice : "
+    menu = "========= IT CINEMA =========\n"
+    menu += "1. Sell tickets\n2. Manage movie information\n3. Manage member information\n4. Reports\n5. Exit the program\n"
+    menu += ('='*29) + "\nEnter your choice : "
     while True:
         choice = input(menu)
         match choice:
@@ -22,7 +22,7 @@ def main():
                 print()
             case '5':
                 break
-    print("Exit Program.") 
+    print("Exit Program...") 
 
 
 if __name__ == "__main__" :

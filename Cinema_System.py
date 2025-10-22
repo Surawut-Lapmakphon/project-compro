@@ -94,31 +94,18 @@ def Sale_tickets(): # Main Functions
     showtime_str = showtime_details.get(showtime_choice, "Unknown")
 
     # ===== ส่วนที่ 1: ทำใบเสร็จให้สมบูรณ์และพิมพ์ =====
-    print("\n" + "="*70)
-    print(f"{'RECEIPT - IT CINEMA':^70}")
-    print("="*70)
-    print(f"Sale ID: {sale_code}")
-    print(f"Date:    {datetime.date.today()}")
-    print("-" * 70)
-    print(f"Movie:    {movie_title} (MV-{choose_movie})")
-    print(f"Showtime: {showtime_str}")
-    print(f"Seats:    {num_seats} x {seat_type}")
-    print("-" * 70)
-    print(f"{'Subtotal:':<60} {total_price:,.2f} THB")
+    receipt = f"\n{'='*70}\n{'RECEIPT - IT CINEMA':^70}\n{'='*70}\n"
+    receipt += f"Sale ID: {sale_code}\nDate:    {datetime.date.today()}\n{'-'*70}\n"
+    receipt += f"Movie:    {movie_title} (MV-{choose_movie})\nShowtime: {showtime_str}\nSeats:    {num_seats} x {seat_type}\n{'-'*70}\nSubtotal: {total_price:>56,.2f} THB\n"
     
     if Member: # ถ้าเป็นสมาชิก
-        print(f"Member: MEM-{Member} ({member_type})")
-        print(f"{'Discount:':<60} -{discount_percent}%")
-        print(f"{'Points Added:':<60} +{points_added:,.2f} Points")
-        print("." * 70)
-        print(f"{'Final Price:':<60} {final_price:,.2f} THB")
+        receipt += f"Member: MEM-{Member} ({member_type})\nDiscount: {f'-{discount_percent}%':>60}\n"
+        receipt += f"Points Added: {points_added:>+49,.2f} Points\n{'.'*70}\nFinal Price: {final_price:>53,.2f} THB\n{'='*70}\n{'Thank you!':^70}\n"
+    
     else: # ถ้าไม่ใช่สมาชิก
-        print(f"{'Discount:':<60} 0%")
-        print("." * 70)
-        print(f"{'Final Price:':<60} {total_price:,.2f} THB")
-        
-    print("="*70)
-    print(f"{'Thank you!':^70}\n")
+        receipt += f"{'Discount:':<67} 0%\n{'.'*70}\nFinal Price: {total_price:>53,.2f} THB\n{'='*70}\n{'Thank you!':^70}\n"
+    
+    print(receipt) #แก้ให้printแค่ทีเดียว และ จัดใบเสร็จให้ตรง
     
     # ===== ส่วนที่ 2: บันทึกข้อมูลการขายลงไฟล์ =====
     try:
@@ -253,7 +240,7 @@ def Manage_Movie(): # Main Functions
     print()
     menu = "====== Manage Movie ======\n"
     menu += f"1. Add New Movie\n2. Edit Movie\n3. Delete Movie\n4. Show All Movies\n5. Save to File\n6. Back to Main Menu\n"
-    menu += ("="*30) + "\nEnter your choice : "
+    menu += ("="*26) + "\nEnter your choice : "
     
     filename = "Movie_Data.txt"  # ชื่อไฟล์ที่เก็บข้อมูลหนัง
     movies = load_movies(filename)  # โหลดข้อมูลจากไฟล์ (ถ้ามี)
@@ -385,17 +372,13 @@ def show_all_movies(movies):
     if not movies:
         print("No movie data available.")   # ยังไม่มีข้อมูลภาพยนตร์ในระบบ 
         return
-
-    print(f"\n"+ "="* 100) #Menu ของหน้า
-    print(("|") + f"{' MOVIE LIST ':^98}"+ ("|"))
-    print(f"="* 100)
-    print(f"{'| ID':<11}| {'TITLE':^25} | {'GENRE':^22} | {'DURATION' :^17} | {'RELEASE DATE':^8} |")
-    print("-" * 100)
-
+    #Menu ของหน้า
+    result = f"\n{'='* 100}\n|{' MOVIE LIST ':^98}|\n{'='* 100}\n| {'ID':<9}| {'TITLE':^25} | {'GENRE':^22} | {'DURATION' :^17} | {'RELEASE DATE':^8} |\n{'='* 100}\n"
     for movie in movies:
-        print(f"| {movie['id']:<8} | {movie['title']:<25} | {movie['genre']:<22} | {movie['duration']:<14} | {movie['release_date']:<12} |")
-
-    print("=" * 100 + "\n")
+        result += f"| {movie['id']:<8} | {movie['title']:<25} | {movie['genre']:<22} | {movie['duration']:<14} | {movie['release_date']:<12} |\n"
+    
+    result += f"=" * 100 + "\n"
+    print(result)
 
 
 def save_movies(filename, movies):
@@ -623,7 +606,7 @@ def load_sales_data(filename='IT_Cinema_Sales.txt'):
                 if len(data) == 10: # ตรวจสอบว่าข้อมูลครบ 10 ช่อง
                     sales.append(data)
     except FileNotFoundError:
-        print(f"!!! Report error: ไม่พบไฟล์ '{filename}' !!!")
+        print(f"!!! Report error: Not Found '{filename}' !!!")
         return None
     except Exception as e:
         print(f"!!! Error reading sales data: {e} !!!")
@@ -633,17 +616,17 @@ def load_sales_data(filename='IT_Cinema_Sales.txt'):
 # --- 1. รายงานสรุปยอดขาย (แยกตามภาพยนตร์) ---
 def report_movie_performance():
     """รายงานสรุปยอดขายแยกตามภาพยนตร์"""
-    print("\n--- 1. รายงานสรุปยอดขาย (แยกตามภาพยนตร์) ---")
+    print(f"\n{' Sales summary report (by film) ':-^81}")
     
     all_sales = load_sales_data()
     # เรียกใช้ฟังก์ชัน load_movies() ที่อยู่ในส่วน Manage_Movie
     movies_db = load_movies("Movie_Data.txt") 
 
     if all_sales is None or not all_sales:
-        print("ยังไม่มีข้อมูลการขาย")
+        print("No sales information")
         return
     if not movies_db:
-        print("ไม่พบข้อมูลภาพยนตร์ (Movie_Data.txt)")
+        print("Movie information not found (Movie_Data.txt)")
         return
 
     # สร้าง dict เพื่อหาชื่อหนังจาก ID (Key คือ 'MV0001', 'MV0002')
@@ -662,15 +645,13 @@ def report_movie_performance():
         movie_stats[movie_id_from_sales][1] += int(sale[5])   # จำนวนที่นั่ง
     
     if not movie_stats:
-        print("ยังไม่มีการบันทึกยอดขายของหนังเรื่องใด")
+        print("No sales figures for any of the films were recorded.")
         return
         
     # เรียงลำดับตามยอดขาย (index 0 ของ value) จากมากไปน้อย
     sorted_stats = sorted(movie_stats.items(), key=lambda item: item[1][0], reverse=True)
 
-    print(f"+{'='*75}+")
-    print(f"| {'ชื่อภาพยนตร์ (ID)':<40} | {'จำนวนที่นั่ง (ใบ)':>15} | {'ยอดขายสุทธิ (บาท)':>15} |")
-    print(f"+{'-'*75}+")
+    result = f"+{'='*79}+\n| {'movie name (ID)':<40} | {'Total seats':>15} | {'net sales (THB)':>16} |\n+{'-'*79}+\n"
     
     for movie_id_with_dash, (revenue, tickets) in sorted_stats:
         # แปลง 'MV-0001' (มีขีด) ให้เป็น 'MV0001' (ไม่มีขีด)
@@ -679,16 +660,16 @@ def report_movie_performance():
         title = movie_titles.get(movie_id_no_dash, f"Unknown") 
         
         title_str = f"{title} ({movie_id_with_dash})"
-        print(f"| {title_str:<40} | {tickets:>15} | {revenue:>15,.2f} |")
+        result += f"| {title_str:<40} | {tickets:>15} | {revenue:>16,.2f} |\n"
     
-    print(f"+{'='*75}+")
+    result += f"+{'='*79}+"
+    print(result)
 
 # --- 2. รายงานสรุปยอดขายทั้งหมด ---
 def report_grand_total_sales():
-    print("\n--- 2. รายงานสรุปยอดขายทั้งหมด (All Time) ---")
     all_sales = load_sales_data()
     if all_sales is None or not all_sales:
-        print("ยังไม่มีข้อมูลการขาย")
+        print("No sales information")
         return
 
     total_revenue = 0.0
@@ -703,17 +684,14 @@ def report_grand_total_sales():
         final_price = float(sale[8])
         total_discount_amount += (subtotal - final_price)
 
-    print(f"\n===== สรุปยอดขายรวมทั้งหมด =====")
-    print(f"จำนวนธุรกรรม (บิล): {len(all_sales)} รายการ")
-    print(f"จำนวนตั๋วที่ขายได้: {total_tickets} ที่นั่ง")
-    print(f"ส่วนลดสะสมทั้งหมด:  {total_discount_amount:,.2f} บาท")
-    print(f"ยอดขายสุทธิทั้งหมด: {total_revenue:,.2f} บาท")
-    print("=" * 40)
+    result = f"\n{' Report summarizing all sales ':-^40}\nTotal Transactions (Bills): {len(all_sales):>12}\nTotal Tickets Sold: {total_tickets:>14} seats\n"
+    result += f"Total Discount:  {total_discount_amount:>19,.2f} THB\nTotal Net Sales: {total_revenue:>19,.2f} THB\n{'='*40}"
+    print(result)
 
 # --- 3. ประวัติการซื้อของสมาชิก ---
 def report_member_history():
-    print("\n--- 3. ประวัติการซื้อของสมาชิก ---")
-    member_code = input("ป้อนรหัสสมาชิก (MEM-0000): MEM-")
+    print("\n--- Member's purchase history ---")
+    member_code = input("Enter Member code (MEM-0000): MEM-")
     if len(member_code) != 4:
         print("Try again, enter only 4 numbers.\n")
         return
@@ -735,10 +713,10 @@ def report_member_history():
             member_sales.append(sale)
 
     if not member_sales:
-        print(f"ไม่พบประวัติการซื้อสำหรับสมาชิก {member_id_full}")
+        print(f"Purchase history not found for member. {member_id_full}")
         return
 
-    print(f"\n--- ประวัติการซื้อของ {member_id_full} ---")
+    print(f"\n------------- Purchase history of {member_id_full} -------------")
     header = f"| {'SaleID':<6} | {'Date':<10} | {'MovieID':<7} | {'Seats':>5} | {'Final Price':>12} |"
     print("+" + "=" * (len(header)-2) + "+")
     print(header)
@@ -751,12 +729,12 @@ def report_member_history():
         total_spent += float(sale[8])
     
     print("+" + "=" * (len(header)-2) + "+")
-    print(f"ยอดใช้จ่ายรวม: {total_spent:,.2f} บาท")
+    print(f"Total spending: {total_spent:,.2f} THB")
 
 # --- 4. รายงานตรวจสอบสิทธิ์รับคูปอง (Placeholder) ---
 def report_coupon_check():
-    print("\n--- 4. รายงานตรวจสอบสิทธิ์รับคูปองของสมาชิก ---")
-    print("(*** นโยบายคูปองสมมติ: สะสมครบ 2,000 แต้ม แลกรับคูปอง 1 ใบ ***)")
+    print("\n---------- Member Coupon Verification Report ----------")
+    print("(*** Hypothetical Coupon Policy: Accumulate 2,000 points and receive 1 coupon. ***)")
     
     COUPON_THRESHOLD = 2000 # แต้มที่กำหนด (ตัวเลขสมมติ)
     
@@ -766,14 +744,14 @@ def report_coupon_check():
             for line in All_member:
                 All_Member_information.append(line.strip('\n').split(','))
     except FileNotFoundError:
-        print("!!! ไม่พบไฟล์ IT_Cinema_Member.txt !!!")
+        print("!!! Not Found IT_Cinema_Member.txt !!!")
         return
 
     if not All_Member_information:
-        print("ยังไม่มีข้อมูลสมาชิก")
+        print("No member information")
         return
 
-    print(f"\n--- สมาชิกที่มีสิทธิ์ได้รับคูปอง (มี {COUPON_THRESHOLD:,} แต้มขึ้นไป) ---")
+    print(f"\n--- Members eligible to receive coupons (have {COUPON_THRESHOLD:,} points or more) ---")
     header = f"| {'MemberID':<10} | {'Name':<25} | {'Points':>10} |"
     print("+" + "=" * (len(header)-2) + "+")
     print(header)
@@ -790,26 +768,26 @@ def report_coupon_check():
                 count += 1
                 print(f"| {line[0]:<10} | {line[1]:<25} | {points:>10,} |")
         except (IndexError, ValueError):
-            print(f"| !!! ข้อมูลผิดพลาดในแถว: {','.join(line)} !!!")
+            print(f"| !!! Error in the row: {','.join(line)} !!!")
 
     print("+" + "=" * (len(header)-2) + "+")
     if count == 0:
-        print("ไม่พบสมาชิกที่มีแต้มถึงเกณฑ์")
+        print("No members found with points that meet the criteria.")
     else:
-        print(f"พบสมาชิกที่มีสิทธิ์ {count} คน")
+        print(f"Found {count} eligible members.")
 
 # --- เมนูหลักของรายงาน (อัปเดตใหม่) ---
 def Report_cinema(): # Main Functions
     print()
-    menu = "====== เมนูออกรายงาน (Reports) ======\n"
-    menu += "1. รายงานสรุปยอดขาย (แยกตามภาพยนตร์)\n"
-    menu += "2. รายงานสรุปยอดขายทั้งหมด\n"
-    menu += "3. พิมพ์ใบเสร็จ/ประวัติการซื้อของสมาชิก\n"
-    menu += "4. รายงานตรวจสอบสิทธิ์รับคูปองของสมาชิก\n"
-    menu += "5. รายงานข้อมูลภาพยนตร์ทั้งหมด\n"
-    menu += "6. รายงานข้อมูลสมาชิกทั้งหมด\n"
-    menu += "7. กลับเมนูหลัก\n"
-    menu += ("="*30) + "\nEnter your choice : "
+    menu = "================== Reports ==================\n"
+    menu += "1. Sales summary report (by film)\n"
+    menu += "2. Report summarizing all sales\n"
+    menu += "3. Print membership receipt/purchase history\n"
+    menu += "4. Member Coupon Verification Report\n"
+    menu += "5. Report all movie information\n"
+    menu += "6. Report all member information\n"
+    menu += "7. Return to main menu\n"
+    menu += ("="*45) + "\nEnter your choice : "
     
     while True:
         choice = input(menu)
@@ -828,13 +806,13 @@ def Report_cinema(): # Main Functions
                 print()
             case '5':
                 # เรียกใช้ฟังก์ชันจากส่วน Manage_Movie
-                print("\n--- 5. รายงานข้อมูลภาพยนตร์ทั้งหมด ---")
+                print(f"\n{' Report all movie information ':-^100}")
                 movies = load_movies("Movie_Data.txt")
                 show_all_movies(movies)
                 print()
             case '6':
                 # เรียกใช้ฟังก์ชันจากส่วน Manage_Member
-                print("\n--- 6. รายงานข้อมูลสมาชิกทั้งหมด ---")
+                print(f"\n{' Report all member information ':-^87}")
                 Show_All_Member('IT_Cinema_Member.txt')
                 print()
             case '7':
